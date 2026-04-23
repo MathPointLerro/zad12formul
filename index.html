@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Расчеты по формулам</title>
+  <style>
+    :root {
+      --bg1: #fff3f8;
+      --bg2: #ffe6f1;
+      --card: rgba(255,255,255,0.72);
+      --line: #f3a8c4;
+      --deep: #d94d87;
+      --deep2: #b83b70;
+      --text: #7b3154;
+      --soft: #fff8fb;
+      --ok: #2e8b57;
+      --bad: #b03a5b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffeaf3 0, #ffeaf3 18%, transparent 19%),
+        radial-gradient(circle at bottom right, #ffe6f1 0, #ffe6f1 14%, transparent 15%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid #f3bad0;
+      border-radius: 28px;
+      box-shadow: 0 12px 35px rgba(217, 77, 135, 0.12);
+      backdrop-filter: blur(6px);
+    }
+    .hero {
+      padding: 26px 28px 18px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before,
+    .hero::after {
+      content: "❤";
+      position: absolute;
+      font-size: 34px;
+      color: #f28ab2;
+      opacity: 0.35;
+    }
+    .hero::before { left: 20px; top: 12px; }
+    .hero::after { right: 22px; bottom: 14px; }
+    h1 {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: clamp(32px, 4vw, 58px);
+      color: var(--deep);
+      letter-spacing: 0.6px;
+      font-family: Georgia, "Times New Roman", serif;
+      text-shadow: 0 2px 0 #fff;
+    }
+    .name-row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.55);
+      border: 2px solid #f6c5d8;
+      border-radius: 22px;
+    }
+    .name-row label {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--deep2);
+    }
+    .name-row input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 2px solid var(--line);
+      outline: none;
+      font-size: 20px;
+      color: var(--text);
+      background: #fffdfd;
+    }
+    .name-row input:focus,
+    .answer-input:focus {
+      border-color: var(--deep);
+      box-shadow: 0 0 0 4px rgba(217, 77, 135, 0.12);
+    }
+    .instructions {
+      margin: 18px 0 16px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid #f6c9da;
+      line-height: 1.6;
+      font-size: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.5);
+      border: 2px solid #f4bfd4;
+    }
+    thead th {
+      background: rgba(255, 215, 230, 0.45);
+      color: var(--deep2);
+      font-size: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      border-bottom: 2px solid #f1bfd1;
+    }
+    tbody td {
+      border-top: 1px solid #f4cad9;
+      padding: 14px 12px;
+      vertical-align: middle;
+      font-size: 17px;
+    }
+    tbody tr:nth-child(odd) td {
+      background: rgba(255,255,255,0.34);
+    }
+    .col-n {
+      width: 66px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--deep);
+      font-size: 22px;
+    }
+    .task {
+      line-height: 1.5;
+    }
+    .answer-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #efb7cc;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 18px;
+      color: var(--text);
+      outline: none;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 24px 0 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 16px 28px;
+      font-size: 21px;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(180deg, #ff7fb2, #e84b8e);
+      box-shadow: 0 8px 18px rgba(232, 75, 142, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(232, 75, 142, 0.28); }
+    button:active { transform: translateY(1px); }
+    .secondary {
+      background: linear-gradient(180deg, #ffb0cb, #f07ca6);
+    }
+    .status {
+      min-height: 28px;
+      text-align: center;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .formula { font-family: Georgia, "Times New Roman", serif; font-size: 1.12em; font-style: italic; white-space: nowrap; }
+    .roman { font-style: normal; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 2px;
+      min-width: 1.5em;
+    }
+    .frac .top {
+      display: block;
+      padding: 0 3px 2px;
+      border-bottom: 1.8px solid currentColor;
+    }
+    .frac .bottom {
+      display: block;
+      padding: 2px 3px 0;
+    }
+    .result-box {
+      margin-top: 18px;
+      padding: 18px;
+      background: rgba(255,255,255,0.55);
+      border: 2px dashed #f0aec7;
+      border-radius: 20px;
+      display: none;
+    }
+    .result-box.visible { display: block; }
+    .result-box h2 {
+      margin: 0 0 12px;
+      text-align: center;
+      color: var(--deep);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.8);
+      border: 1.5px solid #f2bfd2;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat .v {
+      display: block;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--deep2);
+      margin-top: 8px;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 15px;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      body { padding: 12px; }
+      .name-row { grid-template-columns: 1fr; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tbody tr {
+        border-top: 2px solid #f4bfd4;
+        padding: 8px 0;
+      }
+      tbody td { border-top: none; }
+      .col-n { text-align: left; font-size: 24px; padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card hero">
+      <h1>Расчеты по формулам</h1>
+
+      <div class="name-row">
+        <label for="studentName">Введите имя</label>
+        <input id="studentName" type="text" placeholder="Ваше имя" />
+      </div>
+
+      <div class="instructions">
+        <strong>Задание 12 ОГЭ.</strong> Решите задачи и впишите только ответ в каждую ячейку.<br>
+        После нажатия на кнопку <strong>«Завершить тест»</strong> работа проверяется автоматически, а полный отчет <strong>скачивается в виде картинки</strong>.<br>
+        Правильные ответы в самом тесте и в отчете <strong>не показываются</strong>.
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:70px;">№</th>
+            <th>Текст задачи</th>
+            <th style="width:260px;">Ответ</th>
+          </tr>
+        </thead>
+        <tbody id="taskBody"></tbody>
+      </table>
+
+      <div class="actions">
+        <button id="finishBtn">Завершить тест</button>
+        <button id="downloadBtn" class="secondary" type="button">Скачать отчет еще раз</button>
+      </div>
+      <div id="status" class="status"></div>
+
+      <div id="resultBox" class="result-box">
+        <h2>Ваш результат</h2>
+        <div class="stats">
+          <div class="stat">Всего заданий<span class="v" id="sTotal">25</span></div>
+          <div class="stat">Верно<span class="v" id="sCorrect">—</span></div>
+          <div class="stat">Неверно<span class="v" id="sWrong">—</span></div>
+          <div class="stat">Процент<span class="v" id="sPercent">—</span></div>
+          <div class="stat">Оценка<span class="v" id="sGrade">—</span></div>
+        </div>
+        <div class="note">Полный отчет скачивается в виде картинки. Правильные ответы в нем не отображаются.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const tasks = [
+  {
+    html: 'Центростремительное ускорение при движении по окружности (в м/с<sup>2</sup>) вычисляется по формуле <span class="formula"><span class="roman">a</span> = ω<sup>2</sup><span class="roman">R</span></span>, где <span class="formula">ω</span> — угловая скорость (в с<sup>−1</sup>), <span class="formula">R</span> — радиус окружности (в метрах). Пользуясь этой формулой, найдите радиус <span class="formula">R</span>, если угловая скорость равна <span class="formula">4</span> с<sup>−1</sup>, а центростремительное ускорение равно <span class="formula">48</span> м/с<sup>2</sup>. Ответ дайте в метрах.',
+    answer: '3'
+  },
+  {
+    html: 'Центростремительное ускорение при движении по окружности (в м/с<sup>2</sup>) вычисляется по формуле <span class="formula"><span class="roman">a</span> = ω<sup>2</sup><span class="roman">R</span></span>, где <span class="formula">ω</span> — угловая скорость (в с<sup>−1</sup>), <span class="formula">R</span> — радиус окружности (в метрах). Пользуясь этой формулой, найдите радиус <span class="formula">R</span>, если угловая скорость равна <span class="formula">9</span> с<sup>−1</sup>, а центростремительное ускорение равно <span class="formula">648</span> м/с<sup>2</sup>. Ответ дайте в метрах.',
+    answer: '8'
+  },
+  {
+    html: 'В фирме «Родник» стоимость (в рублях) колодца из железобетонных колец рассчитывается по формуле <span class="formula"><span class="roman">C</span> = 6000 + 4100<span class="roman">n</span></span>, где <span class="formula">n</span> — число колец, установленных в колодце. Пользуясь этой формулой, рассчитайте стоимость колодца из <span class="formula">5</span> колец. Ответ дайте в рублях.',
+    answer: '26500'
+  },
+  {
+    html: 'В фирме «Родник» стоимость (в рублях) колодца из железобетонных колец рассчитывается по формуле <span class="formula"><span class="roman">C</span> = 6000 + 4100<span class="roman">n</span></span>, где <span class="formula">n</span> — число колец, установленных в колодце. Пользуясь этой формулой, рассчитайте стоимость колодца из <span class="formula">10</span> колец. Ответ дайте в рублях.',
+    answer: '47000'
+  },
+  {
+    html: 'В фирме «Чистая вода» стоимость (в рублях) колодца из железобетонных колец рассчитывается по формуле <span class="formula"><span class="roman">C</span> = 6500 + 4000<span class="roman">n</span></span>, где <span class="formula">n</span> — число колец, установленных в колодце. Пользуясь этой формулой, рассчитайте стоимость колодца из <span class="formula">12</span> колец. Ответ дайте в рублях.',
+    answer: '54500'
+  },
+  {
+    html: 'В фирме «Чистая вода» стоимость (в рублях) колодца из железобетонных колец рассчитывается по формуле <span class="formula"><span class="roman">C</span> = 6500 + 4000<span class="roman">n</span></span>, где <span class="formula">n</span> — число колец, установленных в колодце. Пользуясь этой формулой, рассчитайте стоимость колодца из <span class="formula">10</span> колец. Ответ дайте в рублях.',
+    answer: '46500'
+  },
+  {
+    html: 'В фирме «Эх, прокачу!» стоимость поездки на такси (в рублях) длительностью более <span class="formula">5</span> минут рассчитывается по формуле <span class="formula"><span class="roman">C</span> = 150 + 11(<span class="roman">t</span>−5)</span>, где <span class="formula">t</span> — длительность поездки (в минутах). Пользуясь этой формулой, рассчитайте стоимость <span class="formula">14</span>-минутной поездки. Ответ дайте в рублях.',
+    answer: '249'
+  },
+  {
+    html: 'В фирме «Эх, прокачу!» стоимость поездки на такси (в рублях) длительностью более <span class="formula">5</span> минут рассчитывается по формуле <span class="formula"><span class="roman">C</span> = 150 + 11(<span class="roman">t</span>−5)</span>, где <span class="formula">t</span> — длительность поездки (в минутах). Пользуясь этой формулой, рассчитайте стоимость <span class="formula">10</span>-минутной поездки. Ответ дайте в рублях.',
+    answer: '205'
+  },
+  {
+    html: 'Мощность постоянного тока (в ваттах) вычисляется по формуле <span class="formula"><span class="roman">P</span> = <span class="roman">I</span><sup>2</sup><span class="roman">R</span></span>, где <span class="formula">I</span> — сила тока (в амперах), <span class="formula">R</span> — сопротивление (в омах). Пользуясь этой формулой, найдите сопротивление <span class="formula">R</span>, если мощность составляет <span class="formula">29,25</span> Вт, а сила тока равна <span class="formula">1,5</span> А. Ответ дайте в омах.',
+    answer: '13'
+  },
+  {
+    html: 'Мощность постоянного тока (в ваттах) вычисляется по формуле <span class="formula"><span class="roman">P</span> = <span class="roman">I</span><sup>2</sup><span class="roman">R</span></span>, где <span class="formula">I</span> — сила тока (в амперах), <span class="formula">R</span> — сопротивление (в омах). Пользуясь этой формулой, найдите сопротивление <span class="formula">R</span>, если мощность составляет <span class="formula">144,5</span> Вт, а сила тока равна <span class="formula">8,5</span> А. Ответ дайте в омах.',
+    answer: '2'
+  },
+  {
+    html: 'Чтобы перевести значение температуры по шкале Цельсия в шкалу Фаренгейта, пользуются формулой <span class="formula"><span class="roman">t</span><sub class="roman">f</sub> = 1,8<span class="roman">t</span><sub class="roman">c</sub> + 32</span>, где <span class="formula">t</span><sub class="roman">c</sub> — температура в градусах Цельсия, <span class="formula">t</span><sub class="roman">f</sub> — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Фаренгейта соответствует <span class="formula">−85</span> градусов по шкале Цельсия?',
+    answer: '-121'
+  },
+  {
+    html: 'Чтобы перевести значение температуры по шкале Цельсия в шкалу Фаренгейта, пользуются формулой <span class="formula"><span class="roman">t</span><sub class="roman">f</sub> = 1,8<span class="roman">t</span><sub class="roman">c</sub> + 32</span>, где <span class="formula">t</span><sub class="roman">c</sub> — температура в градусах Цельсия, <span class="formula">t</span><sub class="roman">f</sub> — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Фаренгейта соответствует <span class="formula">25</span> градусов по шкале Цельсия?',
+    answer: '77'
+  },
+  {
+    html: 'Площадь четырёхугольника можно вычислить по формуле <span class="formula"><span class="roman">S</span> = <span class="frac"><span class="top"><span class="roman">d</span><sub>1</sub><span class="roman">d</span><sub>2</sub>sin<span class="roman">α</span></span><span class="bottom">2</span></span></span>, где <span class="formula"><span class="roman">d</span><sub>1</sub></span> и <span class="formula"><span class="roman">d</span><sub>2</sub></span> — длины диагоналей четырёхугольника, <span class="formula">α</span> — угол между диагоналями. Пользуясь этой формулой, найдите длину диагонали <span class="formula"><span class="roman">d</span><sub>2</sub></span>, если <span class="formula"><span class="roman">d</span><sub>1</sub> = 17</span>, <span class="formula">sin<span class="roman">α</span> = <span class="frac"><span class="top">1</span><span class="bottom">3</span></span></span>, а <span class="formula"><span class="roman">S</span> = 51</span>.',
+    answer: '18'
+  },
+  {
+    html: 'Площадь четырёхугольника можно вычислить по формуле <span class="formula"><span class="roman">S</span> = <span class="frac"><span class="top"><span class="roman">d</span><sub>1</sub><span class="roman">d</span><sub>2</sub>sin<span class="roman">α</span></span><span class="bottom">2</span></span></span>, где <span class="formula"><span class="roman">d</span><sub>1</sub></span> и <span class="formula"><span class="roman">d</span><sub>2</sub></span> — длины диагоналей четырёхугольника, <span class="formula">α</span> — угол между диагоналями. Пользуясь этой формулой, найдите длину диагонали <span class="formula"><span class="roman">d</span><sub>2</sub></span>, если <span class="formula"><span class="roman">d</span><sub>1</sub> = 6</span>, <span class="formula">sin<span class="roman">α</span> = <span class="frac"><span class="top">1</span><span class="bottom">3</span></span></span>, а <span class="formula"><span class="roman">S</span> = 19</span>.',
+    answer: '19'
+  },
+  {
+    html: 'Площадь четырёхугольника можно вычислить по формуле <span class="formula"><span class="roman">S</span> = <span class="frac"><span class="top"><span class="roman">d</span><sub>1</sub><span class="roman">d</span><sub>2</sub>sin<span class="roman">α</span></span><span class="bottom">2</span></span></span>, где <span class="formula"><span class="roman">d</span><sub>1</sub></span> и <span class="formula"><span class="roman">d</span><sub>2</sub></span> — длины диагоналей четырёхугольника, <span class="formula">α</span> — угол между диагоналями. Пользуясь этой формулой, найдите длину диагонали <span class="formula"><span class="roman">d</span><sub>1</sub></span>, если <span class="formula"><span class="roman">d</span><sub>2</sub> = 7</span>, <span class="formula">sin<span class="roman">α</span> = <span class="frac"><span class="top">2</span><span class="bottom">7</span></span></span>, а <span class="formula"><span class="roman">S</span> = 4</span>.',
+    answer: '4'
+  },
+  {
+    html: 'Площадь четырёхугольника можно вычислить по формуле <span class="formula"><span class="roman">S</span> = <span class="frac"><span class="top"><span class="roman">d</span><sub>1</sub><span class="roman">d</span><sub>2</sub>sin<span class="roman">α</span></span><span class="bottom">2</span></span></span>, где <span class="formula"><span class="roman">d</span><sub>1</sub></span> и <span class="formula"><span class="roman">d</span><sub>2</sub></span> — длины диагоналей четырёхугольника, <span class="formula">α</span> — угол между диагоналями. Пользуясь этой формулой, найдите длину диагонали <span class="formula"><span class="roman">d</span><sub>2</sub></span>, если <span class="formula"><span class="roman">d</span><sub>1</sub> = 11</span>, <span class="formula">sin<span class="roman">α</span> = <span class="frac"><span class="top">1</span><span class="bottom">8</span></span></span>, а <span class="formula"><span class="roman">S</span> = 8,25</span>.',
+    answer: '3'
+  },
+  {
+    html: 'Перевести значение температуры по шкале Фаренгейта в шкалу Цельсия позволяет формула <span class="formula"><span class="roman">t</span><sub class="roman">c</sub> = <span class="frac"><span class="top">5</span><span class="bottom">9</span></span>(<span class="roman">t</span><sub class="roman">f</sub>−32)</span>, где <span class="formula">t</span><sub class="roman">c</sub> — температура в градусах Цельсия, <span class="formula">t</span><sub class="roman">f</sub> — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Цельсия соответствует <span class="formula">−112</span> градусов по шкале Фаренгейта?',
+    answer: '-80'
+  },
+  {
+    html: 'Перевести значение температуры по шкале Фаренгейта в шкалу Цельсия позволяет формула <span class="formula"><span class="roman">t</span><sub class="roman">c</sub> = <span class="frac"><span class="top">5</span><span class="bottom">9</span></span>(<span class="roman">t</span><sub class="roman">f</sub>−32)</span>, где <span class="formula">t</span><sub class="roman">c</sub> — температура в градусах Цельсия, <span class="formula">t</span><sub class="roman">f</sub> — температура в градусах по шкале Фаренгейта. Скольким градусам по шкале Цельсия соответствует <span class="formula">158</span> градусов по шкале Фаренгейта?',
+    answer: '70'
+  },
+  {
+    html: 'Энергия заряженного конденсатора <span class="formula"><span class="roman">W</span></span> (в джоулях) вычисляется по формуле <span class="formula"><span class="roman">W</span> = <span class="frac"><span class="top"><span class="roman">CU</span><sup>2</sup></span><span class="bottom">2</span></span></span>, где <span class="formula"><span class="roman">C</span></span> — ёмкость конденсатора (в фарадах), а <span class="formula"><span class="roman">U</span></span> — разность потенциалов на обкладках конденсатора (в вольтах). Найдите энергию конденсатора ёмкостью <span class="formula">10<sup>−4</sup></span> фарад, если разность потенциалов на обкладках конденсатора равна <span class="formula">22</span> вольт. Ответ дайте в джоулях.',
+    answer: '0,0242'
+  },
+  {
+    html: 'Энергия заряженного конденсатора <span class="formula"><span class="roman">W</span></span> (в джоулях) вычисляется по формуле <span class="formula"><span class="roman">W</span> = <span class="frac"><span class="top"><span class="roman">CU</span><sup>2</sup></span><span class="bottom">2</span></span></span>, где <span class="formula"><span class="roman">C</span></span> — ёмкость конденсатора (в фарадах), а <span class="formula"><span class="roman">U</span></span> — разность потенциалов на обкладках конденсатора (в вольтах). Найдите энергию конденсатора ёмкостью <span class="formula">10<sup>−4</sup></span> фарад, если разность потенциалов на обкладках конденсатора равна <span class="formula">15</span> вольт. Ответ дайте в джоулях.',
+    answer: '0,01125'
+  },
+  {
+    html: 'Сила Архимеда, выталкивающая на поверхность погружённое в воду тело, вычисляется по формуле <span class="formula"><span class="roman">F</span> = ρ<span class="roman">gV</span></span>, где <span class="formula">ρ = 1000</span> кг/м<sup>3</sup> — плотность воды, <span class="formula">g = 9,8</span> м/с<sup>2</sup> — ускорение свободного падения, а <span class="formula">V</span> — объём тела в кубических метрах. Сила <span class="formula"><span class="roman">F</span></span> измеряется в ньютонах. Найдите силу Архимеда, действующую на погружённое в воду тело объёмом <span class="formula">0,6</span> куб. м. Ответ дайте в ньютонах.',
+    answer: '5880'
+  },
+  {
+    html: 'Сила Архимеда, выталкивающая на поверхность погружённое в воду тело, вычисляется по формуле <span class="formula"><span class="roman">F</span> = ρ<span class="roman">gV</span></span>, где <span class="formula">ρ = 1000</span> кг/м<sup>3</sup> — плотность воды, <span class="formula">g = 9,8</span> м/с<sup>2</sup> — ускорение свободного падения, а <span class="formula">V</span> — объём тела в кубических метрах. Сила <span class="formula"><span class="roman">F</span></span> измеряется в ньютонах. Найдите силу Архимеда, действующую на погружённое в воду тело объёмом <span class="formula">0,09</span> куб. м. Ответ дайте в ньютонах.',
+    answer: '882'
+  },
+  {
+    html: 'Кинетическая энергия тела массой <span class="formula"><span class="roman">m</span></span> кг, движущегося со скоростью <span class="formula"><span class="roman">v</span></span> м/с, вычисляется по формуле <span class="formula"><span class="roman">E</span> = <span class="frac"><span class="top"><span class="roman">mv</span><sup>2</sup></span><span class="bottom">2</span></span></span> и измеряется в джоулях (Дж). Известно, что автомобиль массой <span class="formula">1600</span> кг обладает кинетической энергией <span class="formula">500</span> тысяч джоулей. Найдите скорость этого автомобиля в метрах в секунду.',
+    answer: '25'
+  },
+  {
+    html: 'Кинетическая энергия тела массой <span class="formula"><span class="roman">m</span></span> кг, движущегося со скоростью <span class="formula"><span class="roman">v</span></span> м/с, вычисляется по формуле <span class="formula"><span class="roman">E</span> = <span class="frac"><span class="top"><span class="roman">mv</span><sup>2</sup></span><span class="bottom">2</span></span></span> и измеряется в джоулях (Дж). Известно, что автомобиль массой <span class="formula">2500</span> кг обладает кинетической энергией <span class="formula">80</span> тысяч джоулей. Найдите скорость этого автомобиля в метрах в секунду.',
+    answer: '8'
+  },
+  {
+    html: 'Если тело массой <span class="formula"><span class="roman">m</span></span> кг подвешено на высоте <span class="formula"><span class="roman">h</span></span> м над горизонтальной поверхностью земли, то его потенциальная энергия в джоулях вычисляется по формуле <span class="formula"><span class="roman">P</span> = <span class="roman">mgh</span></span>, где <span class="formula">g = 9,8</span> м/с<sup>2</sup> — ускорение свободного падения. Найдите массу тела, подвешенного на высоте <span class="formula">50</span> м над поверхностью земли, если его потенциальная энергия равна <span class="formula">3430</span> джоулям. Ответ дайте в килограммах.',
+    answer: '7'
+  },
+  {
+    html: 'Если тело массой <span class="formula"><span class="roman">m</span></span> кг подвешено на высоте <span class="formula"><span class="roman">h</span></span> м над горизонтальной поверхностью земли, то его потенциальная энергия в джоулях вычисляется по формуле <span class="formula"><span class="roman">P</span> = <span class="roman">mgh</span></span>, где <span class="formula">g = 9,8</span> м/с<sup>2</sup> — ускорение свободного падения. Найдите массу тела, подвешенного на высоте <span class="formula">30</span> м над поверхностью земли, если его потенциальная энергия равна <span class="formula">882</span> джоулям. Ответ дайте в килограммах.',
+    answer: '3'
+  }
+];
+
+const taskBody = document.getElementById('taskBody');
+const resultBox = document.getElementById('resultBox');
+const statusEl = document.getElementById('status');
+let lastReportData = null;
+
+function normalizeAnswer(value) {
+  return String(value)
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/,/g, '.')
+    .replace(/−/g, '-')
+    .toLowerCase();
+}
+
+function buildTable() {
+  taskBody.innerHTML = '';
+  tasks.forEach((task, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="col-n">${i + 1}</td>
+      <td class="task">${task.html}</td>
+      <td><input class="answer-input" data-index="${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите ответ" /></td>
+    `;
+    taskBody.appendChild(tr);
+  });
+}
+
+function getGrade(percent) {
+  if (percent >= 90) return '5';
+  if (percent >= 70) return '4';
+  if (percent >= 50) return '3';
+  return '2';
+}
+
+function createReportData() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) {
+    throw new Error('Сначала введите имя.');
+  }
+
+  const inputs = Array.from(document.querySelectorAll('.answer-input'));
+  let correct = 0;
+  const details = [];
+
+  inputs.forEach((input, index) => {
+    const userAnswer = input.value.trim();
+    const isCorrect = normalizeAnswer(userAnswer) === normalizeAnswer(tasks[index].answer);
+    if (isCorrect) correct += 1;
+    details.push({
+      number: index + 1,
+      userAnswer: userAnswer || '—',
+      isCorrect
+    });
+  });
+
+  const total = tasks.length;
+  const wrong = total - correct;
+  const percent = Math.round(correct / total * 100);
+  const grade = getGrade(percent);
+  return { name, total, correct, wrong, percent, grade, details, date: new Date() };
+}
+
+function updateSummary(data) {
+  document.getElementById('sTotal').textContent = data.total;
+  document.getElementById('sCorrect').textContent = data.correct;
+  document.getElementById('sWrong').textContent = data.wrong;
+  document.getElementById('sPercent').textContent = data.percent + '%';
+  document.getElementById('sGrade').textContent = data.grade;
+  resultBox.classList.add('visible');
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    const width = ctx.measureText(testLine).width;
+    if (width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line.trim(), x, y);
+  return y + lineHeight;
+}
+
+
+function htmlToPlainText(html) {
+  let text = String(html);
+  text = text.replace(/<span class="frac">\s*<span class="top">([\s\S]*?)<\/span>\s*<span class="bottom">([\s\S]*?)<\/span>\s*<\/span>/g, '($1)/($2)');
+  text = text.replace(/<sup>([\s\S]*?)<\/sup>/g, '^$1');
+  text = text.replace(/<sub[^>]*>([\s\S]*?)<\/sub>/g, '_$1');
+  text = text.replace(/<br\s*\/?>/g, ' ');
+  text = text.replace(/<\/?(span|div|p|b|i|strong|em)[^>]*>/g, '');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = text;
+  return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+}
+
+function wrapTextLines(ctx, text, maxWidth) {
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line ? line + ' ' + words[i] : words[i];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      lines.push(line);
+      line = words[i];
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function downloadReportImage(data) {
+  const width = 2200;
+  const margin = 70;
+  const headerBlock = 340;
+  const footerBlock = 90;
+  const tableX = margin;
+  const tableY = 300;
+  const colNum = 90;
+  const colTask = 1220;
+  const colAnswer = 310;
+  const colResult = 300;
+  const contentWidth = width - margin * 2;
+  const headerHeight = 58;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  const probe = canvas.getContext('2d');
+
+  probe.font = '28px Arial';
+  const prepared = data.details.map((item, idx) => {
+    const taskText = htmlToPlainText(tasks[idx].html);
+    const taskLines = wrapTextLines(probe, taskText, colTask - 30);
+    const answerLines = wrapTextLines(probe, item.userAnswer, colAnswer - 30);
+    const rowLines = Math.max(taskLines.length, answerLines.length, 1);
+    return {
+      number: item.number,
+      taskText,
+      taskLines,
+      answerLines,
+      isCorrect: item.isCorrect,
+      rowHeight: Math.max(62, rowLines * 36 + 24)
+    };
+  });
+
+  const tableHeight = headerHeight + prepared.reduce((sum, item) => sum + item.rowHeight, 0) + 20;
+  const height = headerBlock + tableHeight + footerBlock;
+
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, '#fff4f8');
+  gradient.addColorStop(1, '#ffe2ee');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < 40; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(255,182,213,0.11)';
+    ctx.beginPath();
+    ctx.arc(70 + (i % 10) * 210, 45 + Math.floor(i / 10) * 40, 8 + (i % 3) * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#d94d87';
+  ctx.font = 'bold 64px Georgia';
+  ctx.textAlign = 'center';
+  ctx.fillText('Расчеты по формулам', width / 2, 86);
+  ctx.font = 'bold 34px Arial';
+  ctx.fillText('Полный отчет по тесту', width / 2, 136);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#7b3154';
+  ctx.font = 'bold 32px Arial';
+  ctx.fillText('Имя: ' + data.name, margin, 192);
+  ctx.font = '26px Arial';
+  const dateText = data.date.toLocaleString('ru-RU');
+  ctx.fillText('Дата и время: ' + dateText, margin, 232);
+
+  const pills = [
+    ['Всего заданий', String(data.total)],
+    ['Верно', String(data.correct)],
+    ['Неверно', String(data.wrong)],
+    ['Процент', data.percent + '%'],
+    ['Оценка', data.grade]
+  ];
+  let px = margin;
+  for (const [label, value] of pills) {
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    roundRect(ctx, px, 246, 380, 92, 22, true, false);
+    ctx.strokeStyle = '#efb0cb';
+    ctx.lineWidth = 2;
+    roundRect(ctx, px, 246, 380, 92, 22, false, true);
+    ctx.fillStyle = '#b83b70';
+    ctx.font = 'bold 24px Arial';
+    ctx.fillText(label, px + 22, 279);
+    ctx.font = 'bold 32px Arial';
+    ctx.fillText(value, px + 22, 319);
+    px += 398;
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.83)';
+  roundRect(ctx, tableX, tableY, contentWidth, tableHeight, 26, true, false);
+  ctx.strokeStyle = '#efb0cb';
+  ctx.lineWidth = 2;
+  roundRect(ctx, tableX, tableY, contentWidth, tableHeight, 26, false, true);
+
+  ctx.fillStyle = '#ffe6f1';
+  roundRect(ctx, tableX + 14, tableY + 14, contentWidth - 28, headerHeight, 16, true, false);
+
+  const xNum = tableX + 22;
+  const xTask = xNum + colNum;
+  const xAnswer = xTask + colTask;
+  const xResult = xAnswer + colAnswer;
+  const tableRight = tableX + contentWidth - 14;
+
+  ctx.strokeStyle = '#efc1d3';
+  ctx.lineWidth = 1.5;
+  [xTask, xAnswer, xResult].forEach(x => {
+    ctx.beginPath();
+    ctx.moveTo(x, tableY + 14);
+    ctx.lineTo(x, tableY + tableHeight - 14);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = '#9d2f60';
+  ctx.font = 'bold 24px Arial';
+  ctx.fillText('№', xNum + 16, tableY + 51);
+  ctx.fillText('Задание', xTask + 16, tableY + 51);
+  ctx.fillText('Ваш ответ', xAnswer + 16, tableY + 51);
+  ctx.fillText('Результат', xResult + 16, tableY + 51);
+
+  let y = tableY + 14 + headerHeight;
+  prepared.forEach((item, idx) => {
+    if (idx % 2 === 0) {
+      ctx.fillStyle = 'rgba(255, 243, 248, 0.92)';
+      ctx.fillRect(tableX + 14, y, contentWidth - 28, item.rowHeight);
+    }
+
+    ctx.strokeStyle = '#f0cfdb';
+    ctx.beginPath();
+    ctx.moveTo(tableX + 14, y + item.rowHeight);
+    ctx.lineTo(tableRight, y + item.rowHeight);
+    ctx.stroke();
+
+    ctx.fillStyle = '#d94d87';
+    ctx.font = 'bold 24px Arial';
+    ctx.fillText(String(item.number), xNum + 18, y + 38);
+
+    ctx.fillStyle = '#7b3154';
+    ctx.font = '28px Arial';
+    let ty = y + 34;
+    item.taskLines.forEach(line => {
+      ctx.fillText(line, xTask + 16, ty);
+      ty += 36;
+    });
+
+    ctx.font = '28px Arial';
+    let ay = y + 34;
+    item.answerLines.forEach(line => {
+      ctx.fillText(line, xAnswer + 16, ay);
+      ay += 36;
+    });
+
+    ctx.font = 'bold 28px Arial';
+    ctx.fillStyle = item.isCorrect ? '#2e8b57' : '#b03a5b';
+    ctx.fillText(item.isCorrect ? 'Верно' : 'Неверно', xResult + 16, y + 38);
+
+    y += item.rowHeight;
+  });
+
+  ctx.fillStyle = '#8f4463';
+  ctx.font = '24px Arial';
+  wrapText(ctx, 'Правильные ответы намеренно не отображаются в отчете.', margin, height - 38, width - margin * 2, 30);
+
+  const link = document.createElement('a');
+  const safeName = data.name.replace(/[^а-яА-Яa-zA-Z0-9_-]+/g, '_') || 'ученик';
+  link.download = `Отчет_Расчеты_по_формулам_${safeName}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+  if (typeof radius === 'number') {
+    radius = {tl: radius, tr: radius, br: radius, bl: radius};
+  }
+  ctx.beginPath();
+  ctx.moveTo(x + radius.tl, y);
+  ctx.lineTo(x + width - radius.tr, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+  ctx.lineTo(x + width, y + height - radius.br);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+  ctx.lineTo(x + radius.bl, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+  ctx.lineTo(x, y + radius.tl);
+  ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+  ctx.closePath();
+  if (fill) ctx.fill();
+  if (stroke) ctx.stroke();
+}
+
+function finishTest() {
+  try {
+    const report = createReportData();
+    lastReportData = report;
+    updateSummary(report);
+    downloadReportImage(report);
+    statusEl.style.color = 'var(--ok)';
+    statusEl.textContent = 'Проверка завершена. Отчет скачан в формате PNG.';
+  } catch (err) {
+    statusEl.style.color = 'var(--bad)';
+    statusEl.textContent = err.message;
+  }
+}
+
+document.getElementById('finishBtn').addEventListener('click', finishTest);
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  if (!lastReportData) {
+    statusEl.style.color = 'var(--bad)';
+    statusEl.textContent = 'Сначала нажмите «Завершить тест».';
+    return;
+  }
+  downloadReportImage(lastReportData);
+  statusEl.style.color = 'var(--ok)';
+  statusEl.textContent = 'Отчет скачан повторно.';
+});
+
+buildTable();
+</script>
+</body>
+</html>
